@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
+import com.planit.api.common.PageQuery;
 import com.planit.api.common.ResourceNotFoundException;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.ClimateModel;
@@ -146,7 +147,7 @@ class TripsServiceTest {
         when(tripRepository.findByNameContainingIgnoreCase("rio", PageRequest.of(2, 10)))
                 .thenReturn(page);
 
-        List<TripModel> result = service.listTrips("rio", 10, 20);
+        List<TripModel> result = service.listTrips(new PageQuery("rio", 10, 20));
 
         assertThat(result).containsExactly(trip);
     }
@@ -157,14 +158,14 @@ class TripsServiceTest {
         when(tripRepository.findAll(PageRequest.of(0, 5)))
                 .thenReturn(new PageImpl<>(List.of(trip)));
 
-        assertThat(service.listTrips("", 5, 0)).containsExactly(trip);
+        assertThat(service.listTrips(new PageQuery("", 5, 0))).containsExactly(trip);
     }
 
     @Test
     void listTripsWithNullSearchListsEverything() {
         when(tripRepository.findAll(PageRequest.of(1, 5))).thenReturn(new PageImpl<>(List.of()));
 
-        assertThat(service.listTrips(null, 5, 5)).isEmpty();
+        assertThat(service.listTrips(new PageQuery(null, 5, 5))).isEmpty();
     }
 
     @Test

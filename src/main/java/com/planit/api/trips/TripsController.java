@@ -3,6 +3,7 @@ package com.planit.api.trips;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
 import com.planit.api.baggage.BaggageItemService;
 import com.planit.api.baggage.dtos.BaggageItemDto;
+import com.planit.api.common.PageQuery;
 import com.planit.api.models.TripModel;
 import com.planit.api.trips.dtos.CreateTripDto;
 import com.planit.api.trips.dtos.TripListDto;
@@ -43,7 +44,8 @@ public class TripsController {
             @RequestParam(required = false, defaultValue = "") String search,
             @RequestParam(required = false, defaultValue = "10") int take,
             @RequestParam(required = false, defaultValue = "0") int skip) {
-        List<TripModel> trips = tripService.listTrips(search, take, skip);
+        PageQuery query = new PageQuery(search, take, skip);
+        List<TripModel> trips = tripService.listTrips(query);
         long total = trips.size();
 
         int pages = (int) Math.ceil((double) total / take);
