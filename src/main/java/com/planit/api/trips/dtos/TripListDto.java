@@ -1,10 +1,9 @@
 package com.planit.api.trips.dtos;
 
-import java.time.LocalDateTime;
-import java.util.List;
-
 import com.planit.api.models.DestinationModel;
 import com.planit.api.models.Users;
+import java.time.LocalDateTime;
+import java.util.List;
 
 public record TripListDto(
         Long id,
@@ -14,6 +13,4 @@ public record TripListDto(
         List<String> baggageSuggestion,
         List<Users> participants,
         LocalDateTime createdAt,
-        DestinationModel destination
-) {
-}
+        DestinationModel destination) {}

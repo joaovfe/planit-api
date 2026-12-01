@@ -1,5 +1,3 @@
 package com.planit.api.destination.dtos;
 
-public record DestinationRequestDto(Long id) {
-    
-}
+public record DestinationRequestDto(Long id) {}

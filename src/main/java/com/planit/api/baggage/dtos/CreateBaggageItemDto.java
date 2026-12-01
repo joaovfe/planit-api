@@ -5,6 +5,4 @@ public record CreateBaggageItemDto(
         String category,
         Long climatePreferenceId,
         Long seasonId,
-        String description
-) {
-}
+        String description) {}

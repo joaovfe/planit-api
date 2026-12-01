@@ -1,7 +1,6 @@
 package com.planit.api.GoogleAI;
 
 import java.util.Map;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -21,15 +20,14 @@ public class GoogleAIService {
 
     public String sendPrompt(String prompt) {
 
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + googleApiKey;
+        String url =
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="
+                        + googleApiKey;
 
-        Map<String, Object> requestBody = Map.of(
-                "contents", new Object[]{
-                        Map.of("parts", new Object[]{
-                                Map.of("text", prompt)
-                        })
-                }
-        );
+        Map<String, Object> requestBody =
+                Map.of(
+                        "contents",
+                        new Object[] {Map.of("parts", new Object[] {Map.of("text", prompt)})});
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -37,12 +35,8 @@ public class GoogleAIService {
         HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
         try {
-            ResponseEntity<Map> response = restTemplate.exchange(
-                    url,
-                    HttpMethod.POST,
-                    entity,
-                    Map.class
-            );
+            ResponseEntity<Map> response =
+                    restTemplate.exchange(url, HttpMethod.POST, entity, Map.class);
 
             Map responseBody = response.getBody();
             if (responseBody != null && responseBody.containsKey("candidates")) {
