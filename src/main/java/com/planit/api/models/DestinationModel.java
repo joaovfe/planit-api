@@ -32,4 +32,22 @@ public class DestinationModel {
 
     @Column(name = "favorite_count")
     private Integer favoriteCount;
+
+    public void incrementViewCount() {
+        viewCount = increment(viewCount);
+    }
+
+    public void incrementFavoriteCount() {
+        favoriteCount = increment(favoriteCount);
+    }
+
+    /** Diminui o contador de favoritos sem deixar passar de zero. */
+    public void decrementFavoriteCount() {
+        int current = favoriteCount != null ? favoriteCount : 0;
+        favoriteCount = Math.max(0, current - 1);
+    }
+
+    private static int increment(Integer counter) {
+        return counter != null ? counter + 1 : 1;
+    }
 }

@@ -82,8 +82,7 @@ public class DestinationService {
     public DestinationModel getDestinationAndIncrementView(Long id) {
         DestinationModel destination = getDestinationById(id);
 
-        destination.setViewCount(
-                destination.getViewCount() != null ? destination.getViewCount() + 1 : 1);
+        destination.incrementViewCount();
 
         return destinationRepository.save(destination);
     }
@@ -104,8 +103,7 @@ public class DestinationService {
 
         favoriteRepository.save(favorite);
 
-        destination.setFavoriteCount(
-                destination.getFavoriteCount() != null ? destination.getFavoriteCount() + 1 : 1);
+        destination.incrementFavoriteCount();
         destinationRepository.save(destination);
 
         return "Destino favoritado com sucesso!";
@@ -131,9 +129,7 @@ public class DestinationService {
 
         favoriteRepository.delete(favorite);
 
-        Integer currentCount =
-                destination.getFavoriteCount() != null ? destination.getFavoriteCount() : 0;
-        destination.setFavoriteCount(Math.max(0, currentCount - 1));
+        destination.decrementFavoriteCount();
         destinationRepository.save(destination);
 
         return "Destino removido dos favoritos com sucesso!";
