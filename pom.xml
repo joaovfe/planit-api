@@ -207,6 +207,21 @@
 						<goals>
 							<goal>report</goal>
 						</goals>
+						<configuration>
+						<!-- Cobertura medida só no escopo (docs/escopo.txt + pacote common). -->
+						<includes>
+							<include>com/planit/api/trips/**/*.class</include>
+							<include>com/planit/api/destination/**/*.class</include>
+							<include>com/planit/api/GoogleAI/**/*.class</include>
+							<include>com/planit/api/baggage/**/*.class</include>
+							<include>com/planit/api/common/**/*.class</include>
+							<include>com/planit/api/repositories/BaggageItemRepository*.class</include>
+							<include>com/planit/api/repositories/DestinationFavoriteRepository*.class</include>
+							<include>com/planit/api/repositories/DestinationRepository*.class</include>
+							<include>com/planit/api/repositories/DestinationTypeRepository*.class</include>
+							<include>com/planit/api/repositories/TripRepository*.class</include>
+						</includes>
+						</configuration>
 					</execution>
 					<execution>
 						<id>check</id>
@@ -215,6 +230,19 @@
 							<goal>check</goal>
 						</goals>
 						<configuration>
+						<!-- Cobertura medida só no escopo (docs/escopo.txt + pacote common). -->
+						<includes>
+							<include>com/planit/api/trips/**/*.class</include>
+							<include>com/planit/api/destination/**/*.class</include>
+							<include>com/planit/api/GoogleAI/**/*.class</include>
+							<include>com/planit/api/baggage/**/*.class</include>
+							<include>com/planit/api/common/**/*.class</include>
+							<include>com/planit/api/repositories/BaggageItemRepository*.class</include>
+							<include>com/planit/api/repositories/DestinationFavoriteRepository*.class</include>
+							<include>com/planit/api/repositories/DestinationRepository*.class</include>
+							<include>com/planit/api/repositories/DestinationTypeRepository*.class</include>
+							<include>com/planit/api/repositories/TripRepository*.class</include>
+						</includes>
 							<rules>
 								<rule>
 									<element>BUNDLE</element>
@@ -230,21 +258,6 @@
 						</configuration>
 					</execution>
 				</executions>
-				<configuration>
-					<!-- Cobertura medida só no escopo (docs/escopo.txt + pacote common). -->
-					<includes>
-						<include>com/planit/api/trips/**/*.class</include>
-						<include>com/planit/api/destination/**/*.class</include>
-						<include>com/planit/api/GoogleAI/**/*.class</include>
-						<include>com/planit/api/baggage/**/*.class</include>
-						<include>com/planit/api/common/**/*.class</include>
-						<include>com/planit/api/repositories/BaggageItemRepository*.class</include>
-						<include>com/planit/api/repositories/DestinationFavoriteRepository*.class</include>
-						<include>com/planit/api/repositories/DestinationRepository*.class</include>
-						<include>com/planit/api/repositories/DestinationTypeRepository*.class</include>
-						<include>com/planit/api/repositories/TripRepository*.class</include>
-					</includes>
-				</configuration>
 			</plugin>
 		</plugins>
 	</build>
