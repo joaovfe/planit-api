@@ -12,17 +12,19 @@ import com.planit.api.models.DestinationTypeModel;
 import com.planit.api.models.Users;
 import com.planit.api.repositories.DestinationFavoriteRepository;
 import com.planit.api.repositories.DestinationRepository;
+import com.planit.api.repositories.DestinationRepository.DestinationRankingProjection;
 import com.planit.api.repositories.DestinationTypeRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
+import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class DestinationService {
 
     @PersistenceContext private EntityManager entityManager;
@@ -30,6 +32,24 @@ public class DestinationService {
     private final DestinationRepository destinationRepository;
     private final DestinationTypeRepository typeRepository;
     private final DestinationFavoriteRepository favoriteRepository;
+
+    /** Consulta de ranking de cada tipo de visualização; um tipo novo entra só aqui. */
+    private final Map<EVisualizationType, Supplier<List<DestinationRankingProjection>>>
+            rankingQueries = new EnumMap<>(EVisualizationType.class);
+
+    public DestinationService(
+            DestinationRepository destinationRepository,
+            DestinationTypeRepository typeRepository,
+            DestinationFavoriteRepository favoriteRepository) {
+        this.destinationRepository = destinationRepository;
+        this.typeRepository = typeRepository;
+        this.favoriteRepository = favoriteRepository;
+        rankingQueries.put(
+                EVisualizationType.VIEW, destinationRepository::findAllWithViewCountRanking);
+        rankingQueries.put(
+                EVisualizationType.FAVORITE,
+                destinationRepository::findAllWithFavoriteCountRanking);
+    }
 
     public List<DestinationDto> listDestinations() {
         List<DestinationModel> destinations = destinationRepository.findAll();
@@ -137,10 +157,11 @@ public class DestinationService {
 
     public List<DestinationRankingDto> getDestinationsByRanking(
             EVisualizationType visualizationType) {
-        List<DestinationRepository.DestinationRankingProjection> projections =
-                (visualizationType == EVisualizationType.FAVORITE)
-                        ? destinationRepository.findAllWithFavoriteCountRanking()
-                        : destinationRepository.findAllWithViewCountRanking();
+        List<DestinationRankingProjection> projections =
+                rankingQueries
+                        .getOrDefault(
+                                visualizationType, rankingQueries.get(EVisualizationType.VIEW))
+                        .get();
 
         return projections.stream()
                 .map(
