@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.planit.api.GoogleAI.AiClient;
+import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.baggage.dtos.BaggageItemDto;
 import com.planit.api.baggage.dtos.CreateBaggageItemDto;
 import com.planit.api.models.BaggageItemModel;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 /** Testes de caracterização do {@link BaggageItemService}: fixam o comportamento atual. */
@@ -34,6 +36,7 @@ class BaggageItemServiceTest {
     @Mock private ClimateRepository climateRepository;
     @Mock private SeasonRepository seasonRepository;
     @Mock private AiClient aiClient;
+    @Spy private TravelPromptFactory promptFactory = new TravelPromptFactory();
 
     @InjectMocks private BaggageItemService service;
 
