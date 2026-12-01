@@ -186,7 +186,7 @@ Fan-in, fan-out e instabilidade por pacote estão em [`04-arquitetura-e-dependen
 | R7 | `refactor/r7-page-query` | S03 | Introduce Parameter Object | Gabriel → Thiago | a abrir pelo Gabriel | verde |
 | R8 | `refactor/r8-dead-code` | S05, S08, S09 | Remove Dead Code, Remove Parameter, Extract Superclass | João → Gabriel | [#25](https://github.com/joaovfe/planit-api/pull/25) | verde |
 | fix | `fix/password-hash-leak` | bug 7.1 | `@JsonIgnore` em `passwordHash` | João → Gabriel | [#26](https://github.com/joaovfe/planit-api/pull/26) | verde |
-| docs | `docs/final` | — | README, CHANGELOG, `docs/` | João → Thiago | ver lista de PRs | — |
+| docs | `docs/final` | — | README, CHANGELOG, `docs/` | João → Thiago | [#27](https://github.com/joaovfe/planit-api/pull/27) | verde |
 
 Grupos do catálogo cobertos: composição de métodos (R3, R4), movimentação de recursos (R1, R2, R5), simplificação de
 condicionais (R5, R6), simplificação de chamadas (R1, R4, R7, R8), organização de dados (R7) e generalização (R1, R8): 6 de 6.

@@ -31,7 +31,7 @@ Autor e revisor seguem a tabela do [dossiê, seção 7](entrega-01-dossie.md#7-p
 | R7 `refactor` | `refactor/r7-page-query` | S03 | Gabriel | Thiago | `refactor/r6-ranking` | a abrir pelo Gabriel | verde |
 | R8 `refactor` | `refactor/r8-dead-code` | S05, S08, S09 | João | Gabriel | `refactor/r7-page-query` | [#25](https://github.com/joaovfe/planit-api/pull/25) | verde |
 | `fix` | `fix/password-hash-leak` | bug 7.1 (`passwordHash`) | João | Gabriel | `refactor/r8-dead-code` | [#26](https://github.com/joaovfe/planit-api/pull/26) | verde |
-| `docs` | `docs/final` | — | João | Thiago | `fix/password-hash-leak` | ver a lista de PRs abertos | — |
+| `docs` | `docs/final` | — | João | Thiago | `fix/password-hash-leak` | [#27](https://github.com/joaovfe/planit-api/pull/27) | verde |
 
 Distribuição: João é autor de 5 PRs (PR-00, R1, R4, R8 e o `fix`), Gabriel de 3 (R2, R5, R7) e Thiago de 3 (PR-01, R3, R6). Cada um é revisor de pelo menos 3.
 
