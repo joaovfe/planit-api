@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -32,6 +33,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -96,6 +98,29 @@ class TripsServiceTest {
                 .containsExactly("Passaporte", "Protetor solar");
         assertThat(items.getAllValues())
                 .allSatisfy(item -> assertThat(item.getTrip()).isSameAs(result));
+    }
+
+    @Test
+    void createTripSavesDestinationThenTripThenBaggageItems() {
+        DestinationModel newDestination = DestinationModel.builder().name("Paris").build();
+        when(destinationRepository.save(newDestination)).thenReturn(newDestination);
+        when(tripRepository.save(any(TripModel.class))).thenAnswer(call -> call.getArgument(0));
+        CreateTripDto dto =
+                new CreateTripDto(
+                        "Férias",
+                        user(1L),
+                        newDestination,
+                        List.of("Passaporte"),
+                        START,
+                        END,
+                        List.of());
+
+        service.createTrip(dto);
+
+        InOrder order = inOrder(destinationRepository, tripRepository, baggageItemRepository);
+        order.verify(destinationRepository).save(newDestination);
+        order.verify(tripRepository).save(any(TripModel.class));
+        order.verify(baggageItemRepository).save(any(BaggageItemModel.class));
     }
 
     @Test
