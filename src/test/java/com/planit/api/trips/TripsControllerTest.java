@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
 import com.planit.api.baggage.BaggageItemService;
 import com.planit.api.baggage.dtos.BaggageItemDto;
+import com.planit.api.common.PageQuery;
 import com.planit.api.models.TripModel;
 import com.planit.api.trips.dtos.CreateTripDto;
 import com.planit.api.trips.dtos.TripListDto;
@@ -50,7 +51,7 @@ class TripsControllerTest {
     @Test
     void listReturnsTheDataWithTotalAndPagesBasedOnThePageSize() {
         List<TripModel> trips = List.of(new TripModel(), new TripModel(), new TripModel());
-        when(tripService.listTrips("rio", 2, 0)).thenReturn(trips);
+        when(tripService.listTrips(new PageQuery("rio", 2, 0))).thenReturn(trips);
 
         Map<String, Object> response = controller.list("rio", 2, 0);
 

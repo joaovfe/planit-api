@@ -12,24 +12,40 @@ import com.planit.api.models.DestinationTypeModel;
 import com.planit.api.models.Users;
 import com.planit.api.repositories.DestinationFavoriteRepository;
 import com.planit.api.repositories.DestinationRepository;
+import com.planit.api.repositories.DestinationRepository.DestinationRankingProjection;
 import com.planit.api.repositories.DestinationTypeRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
-import lombok.RequiredArgsConstructor;
+import java.util.function.Supplier;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class DestinationService {
-
-    @PersistenceContext private EntityManager entityManager;
 
     private final DestinationRepository destinationRepository;
     private final DestinationTypeRepository typeRepository;
     private final DestinationFavoriteRepository favoriteRepository;
+
+    /** Consulta de ranking de cada tipo de visualização; um tipo novo entra só aqui. */
+    private final Map<EVisualizationType, Supplier<List<DestinationRankingProjection>>>
+            rankingQueries = new EnumMap<>(EVisualizationType.class);
+
+    public DestinationService(
+            DestinationRepository destinationRepository,
+            DestinationTypeRepository typeRepository,
+            DestinationFavoriteRepository favoriteRepository) {
+        this.destinationRepository = destinationRepository;
+        this.typeRepository = typeRepository;
+        this.favoriteRepository = favoriteRepository;
+        rankingQueries.put(
+                EVisualizationType.VIEW, destinationRepository::findAllWithViewCountRanking);
+        rankingQueries.put(
+                EVisualizationType.FAVORITE,
+                destinationRepository::findAllWithFavoriteCountRanking);
+    }
 
     public List<DestinationDto> listDestinations() {
         List<DestinationModel> destinations = destinationRepository.findAll();
@@ -82,8 +98,7 @@ public class DestinationService {
     public DestinationModel getDestinationAndIncrementView(Long id) {
         DestinationModel destination = getDestinationById(id);
 
-        destination.setViewCount(
-                destination.getViewCount() != null ? destination.getViewCount() + 1 : 1);
+        destination.incrementViewCount();
 
         return destinationRepository.save(destination);
     }
@@ -104,8 +119,7 @@ public class DestinationService {
 
         favoriteRepository.save(favorite);
 
-        destination.setFavoriteCount(
-                destination.getFavoriteCount() != null ? destination.getFavoriteCount() + 1 : 1);
+        destination.incrementFavoriteCount();
         destinationRepository.save(destination);
 
         return "Destino favoritado com sucesso!";
@@ -131,9 +145,7 @@ public class DestinationService {
 
         favoriteRepository.delete(favorite);
 
-        Integer currentCount =
-                destination.getFavoriteCount() != null ? destination.getFavoriteCount() : 0;
-        destination.setFavoriteCount(Math.max(0, currentCount - 1));
+        destination.decrementFavoriteCount();
         destinationRepository.save(destination);
 
         return "Destino removido dos favoritos com sucesso!";
@@ -141,10 +153,11 @@ public class DestinationService {
 
     public List<DestinationRankingDto> getDestinationsByRanking(
             EVisualizationType visualizationType) {
-        List<DestinationRepository.DestinationRankingProjection> projections =
-                (visualizationType == EVisualizationType.FAVORITE)
-                        ? destinationRepository.findAllWithFavoriteCountRanking()
-                        : destinationRepository.findAllWithViewCountRanking();
+        List<DestinationRankingProjection> projections =
+                rankingQueries
+                        .getOrDefault(
+                                visualizationType, rankingQueries.get(EVisualizationType.VIEW))
+                        .get();
 
         return projections.stream()
                 .map(

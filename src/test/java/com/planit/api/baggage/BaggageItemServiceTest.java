@@ -15,9 +15,7 @@ import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.DestinationModel;
 import com.planit.api.models.DestinationTypeModel;
 import com.planit.api.repositories.BaggageItemRepository;
-import com.planit.api.repositories.ClimateRepository;
 import com.planit.api.repositories.DestinationRepository;
-import com.planit.api.repositories.SeasonRepository;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -34,15 +32,13 @@ class BaggageItemServiceTest {
 
     @Mock private BaggageItemRepository baggageItemRepository;
     @Mock private DestinationRepository destinationRepository;
-    @Mock private ClimateRepository climateRepository;
-    @Mock private SeasonRepository seasonRepository;
     @Mock private AiClient aiClient;
     @Spy private TravelPromptFactory promptFactory = new TravelPromptFactory();
 
     @InjectMocks private BaggageItemService service;
 
     private static CreateBaggageItemDto dto(String description) {
-        return new CreateBaggageItemDto("nome", "categoria", 1L, 2L, description);
+        return new CreateBaggageItemDto(description);
     }
 
     @Test

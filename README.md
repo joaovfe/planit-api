@@ -1,281 +1,115 @@
-# 📦 Backend - Projeto PLANIT
+# PlanIt API
 
-Este é o backend do sistema PLANIT, desenvolvido em Java utilizando Spring Boot.
+API de planejamento e recomendação de viagens. O usuário cadastra preferências (país, clima e estação), recebe
+sugestões de destino geradas por IA (Google Gemini), planeja viagens com participantes e lista de bagagem, favorita
+destinos e vê um ranking dos mais vistos e favoritados.
 
----
+Este repositório é o **projeto final de Clean Code (2026.2)**: o núcleo de viagens e recomendação foi refatorado
+por Pull Requests, com testes, linter e CI. A documentação da refatoração está em [`docs/`](docs/README.md) e o
+histórico de mudanças em [`CHANGELOG.md`](CHANGELOG.md).
 
-## ✅ Como Rodar o Projeto
+| | |
+|---|---|
+| Equipe | João Vitor Figueiredo Espindola, Gabriel Boelter, Thiago Almeida |
+| Stack | Java 17, Spring Boot 3.4.5 (Web, Security, Data JPA), PostgreSQL, Lombok, JJWT, Google Gemini |
+| Versão original (congelada) | branch `original` e tag `v0-original`, commit `7cc77f9` |
+| Versão refatorada | branch `main` |
+| Licença | [MIT](LICENSE) |
 
-### 🔁 Clone o Repositório
+## Pré-requisitos
+
+- JDK 17 e PostgreSQL (o schema `planit` e as tabelas precisam existir; o repositório não tem migrations)
+- Uma chave da API do Google AI (Gemini)
+- Node 20 ou superior, só se for usar os hooks de commit (opcional)
+
+## Instalação
 
 ```bash
 git clone https://github.com/joaovfe/planit-api.git
 cd planit-api
+touch .env   # preencha com as variáveis da tabela abaixo
 ```
 
----
+Variáveis lidas por `src/main/resources/application.yaml` (podem ir no `.env` na raiz, que a aplicação carrega
+quando `ENV` não está definido ou é `local`):
 
-### 🖥️ Rodando o Backend
+| Variável | Para quê |
+|---|---|
+| `DATABASE_URL` | URL JDBC, por exemplo `jdbc:postgresql://localhost:5432/planit` |
+| `DATABASE_USERNAME`, `DATABASE_PASSWORD` | credenciais do PostgreSQL |
+| `GOOGLE_API_KEY` | chave do Gemini |
+| `SERVER_PORT` | opcional, o padrão é `8000` |
 
-> Pré-requisitos: **Java 17** + **Lombok**
-
-#### ✅ Opção 1: IntelliJ IDEA (recomendado)
-
-1. Abra o IntelliJ IDEA.
-2. Vá em **File > Open** e selecione a pasta `backend` do projeto.
-3. Aguarde o IntelliJ importar as dependências automaticamente (Maven).
-4. Certifique-se de que o SDK está configurado para **Java 17**.
-5. Vá até a classe `ApiApplication.java` (pacote `com.planit.planit`) e clique em **Run**.
-
-> 💡 Caso não apareça o botão de "Run", clique com o botão direito sobre a classe e selecione **Run 'ApiApplication'**.
-
----
-
-#### ✅ Opção 2: Linha de Comando (Windows/Linux)
-
-Acesse a pasta do backend:
+## Execução
 
 ```bash
-cd planit-api
+./mvnw spring-boot:run          # Linux e macOS
+mvnw.cmd spring-boot:run        # Windows
 ```
 
-- **Windows**:
-```bash
-mvnw.cmd spring-boot:run
-```
+A API sobe em `http://localhost:8000`. Com Docker: `docker build -t planit-api . && docker run --env-file .env -p 8000:8000 planit-api`.
 
-- **Linux/Mac**:
+## Como rodar o original e o refatorado
+
+As duas versões usam o mesmo banco e as mesmas variáveis. Rode uma de cada vez (ou em portas diferentes com `SERVER_PORT`).
+
 ```bash
+# Versão original
+git checkout original          # ou: git checkout v0-original
+./mvnw spring-boot:run
+
+# Versão refatorada
+git checkout main
 ./mvnw spring-boot:run
 ```
 
----
+Demonstração com os mesmos endpoints nas duas versões (precisa de login: `POST /auth/login` com `{"email","password"}`
+devolve o token; use `Authorization: Bearer <token>`):
 
-## 🧪 Testes
+| Chamada | No `original` | No `main` |
+|---|---|---|
+| `GET /destino/ranking?visualizationType=FAVORITE` | ranking por favoritos | igual |
+| `GET /viagens?search=&take=5&skip=0` | lista de viagens; o usuário vem com `passwordHash` | igual, **sem** `passwordHash` |
+| `GET /destino/999999` (id inexistente) | HTTP 500 | HTTP 404 com a mesma mensagem |
+| `GET /viagens/baggage-items/{id}` | sugestão de bagagem do Gemini (`description`) | igual |
 
-Para rodar os testes automatizados, execute:
+## Testes e qualidade
+
+Os testes unitários rodam no CI (GitHub Actions), a cada push e PR. Localmente só se compila e se roda o lint:
 
 ```bash
-./mvnw test
+./mvnw -q -DskipTests compile                       # compilar
+./mvnw spotless:check checkstyle:check pmd:check    # lint do escopo
+./mvnw spotless:apply                               # formatar
 ```
 
----
+No CI: `./mvnw verify` roda os testes (JUnit 5 e Mockito), gera o relatório do JaCoCo e exige 50% de linhas no
+escopo. O resultado está no resumo do job e no artefato `jacoco-report`.
 
-## 🔗 Tecnologias
+Hooks de commit (opcional): `npm install` instala o Husky. O `pre-commit` roda Spotless e Checkstyle e o
+`commit-msg` valida a mensagem com commitlint (Conventional Commits).
 
-- Java 17   
-- Spring Boot
-- Maven
-- Lombok
-### Rotas
+## Estrutura do código
 
-## 📡 Rota (`/auth`)
-
-### 🧭 Endpoints
-
-| Método | Rota                                      | Descrição                                               |
-|--------|-------------------------------------------|----------------------------------------------------------|
-| POST   | `/auth/login`                           | Fazer autenticação com retorno do token. |
-
-### 🔐 Payloads
-
-**Utilizar esse usuário do exemplo.**
-
-```json
-{
-    "email": "teste@gmail.com",
-    "password": "12345678"
-}
+```text
+src/main/java/com/planit/api/
+  trips/        viagens (controller, service, dtos)
+  destination/  destinos, favoritos e ranking
+  baggage/      itens de bagagem
+  GoogleAI/     AiClient, GeminiClient, GeminiResponseParser, TravelPromptFactory
+  common/       EntityLookup, ResourceNotFoundException, PageQuery
+  repositories/ repositórios JPA
 ```
 
-## 📡 Rotas (`/viagens`)
+Fora do escopo da refatoração: `auth`, `security`, `configuration`, `users`, `roles`, `reviews`, `comments`,
+`country`, `climate`, `season`, `about`, `enums` e `models`.
 
-### 🧭 Endpoints
+## Documentação
 
-| Método | Rota                                      | Descrição                                               |
-|--------|-------------------------------------------|----------------------------------------------------------|
-| POST   | `/viagens/novo`                           | Cria uma nova viagem.                                   |
-| GET    | `/viagens`                                | Lista viagens com filtros `search`, `take`, `skip`.     |
-| GET    | `/viagens/{id}`                           | Busca uma viagem pelo ID.                               |
-| PUT    | `/viagens/{id}`                           | Atualiza uma viagem existente.                          |
-| DELETE | `/viagens/{id}`                           | Deleta uma viagem pelo ID.                              |
-| GET    | `/viagens/sugestao`                       | Gera sugestão de viagem com base no usuário logado.     |
-| GET    | `/viagens/baggage-items/{destinationId}`  | Sugere itens de bagagem para o destino informado.       |
-
----
-
-### 🔐 Payloads
-
-#### ✅ POST `/viagens/novo` — Criar nova viagem
-
-```json
-{
-    "name": "teste",
-    "user": {
-        "id": 5,
-        "email": "teste@gmail.com",
-        "name": "joao",
-        "hash_password": "",
-        "role_id": 0,
-        "roles": [
-            {
-                "id": 5,
-                "roleName": "ROLE_ADMIN"
-            }
-        ]
-    },
-    "baggageSuggestion": [
-        "Protetor solar e labial",
-        "Repelente de insetos",
-        "Calçados confortáveis para caminhada",
-        "Chapéu ou boné",
-        "Óculos de sol",
-        "Remédios de uso contínuo e kit de primeiros socorros",
-        "Câmera ou celular para fotos"
-    ],
-    "destination": {
-        "id": 5,
-        "description": "Região de fazendas, trilhas e culinária típica no campo.",
-        "name": "Interior de Minas Gerais",
-        "type": {
-            "id": 4,
-            "name": "Campo"
-        }
-    },
-    "participants": [
-        {
-            "id": 5,
-            "name": "joao"
-        }
-    ],
-    "startDate": "2025-05-22T03:00:00.000Z",
-    "endDate": "2025-05-02T03:00:00.000Z"
-}
-```
-#### ✅ PUT `/viagens/5` — Atualizar nova viagem
-```json
-{
-    "name": "teste",
-    "destination": {
-        "id": 8,
-        "description": "Cidade histórica litorânea com fortes, igrejas e praias.",
-        "name": "Recife",
-        "type": {
-            "id": 1,
-            "name": "Praia"
-        }
-    },
-    "participants": [
-        {
-            "id": 5,
-            "name": "joao"
-        },
-        {
-            "id": 6,
-            "name": "Pedro"
-        }
-    ],
-    "startDate": "2025-05-01T06:00:00.000Z",
-    "endDate": "2025-05-31T06:00:00.000Z",
-    "baggageSuggestion": [
-        "Protetor solar",
-        "Chapéu/Boné",
-        "Óculos de sol",
-        "Roupas leves e confortáveis",
-        "Roupa de banho",
-        "Adaptador de tomada (se necessário)",
-        "Repelente"
-    ],
-    "user": {
-        "id": 5,
-        "email": "teste@gmail.com",
-        "name": "joao",
-        "hash_password": "",
-        "role_id": 0,
-        "roles": [
-            {
-                "id": 5,
-                "roleName": "ROLE_ADMIN"
-            }
-        ]
-    }
-}
-```
-#### ✅ GET `/viagens?search=rio&take=5&skip=0` — Listar as viagens 
-
-#### ✅ DELETE `/viagens/5` — Deletar as viagens
-
-#### ✅ GET `/viagens/baggage-items/{destinationId}` — Sugestão de bagagens pra aquele destino
-
-#### ✅ GET `/viagens/viagens/sugestao` — Sugestão de destino para o usuário cadastro com base nas suas preferências (necessita auth)
-
----
-
-### 📝 Rotas de Avaliações (Reviews)
-
-| Método | Rota                            | Descrição                                               |
-|--------|--------------------------------|--------------------------------------------------------|
-| POST   | `/viagens/{tripId}/reviews`    | Cria uma nova avaliação para uma viagem.              |
-| GET    | `/viagens/{tripId}/reviews`    | Lista as avaliações de uma viagem específica.         |
-| PUT    | `/reviews/{reviewId}`          | Atualiza uma avaliação existente (requer ser o autor).|
-| DELETE | `/reviews/{reviewId}`          | Deleta uma avaliação (requer ser o autor).            |
-
----
-
-### 💬 Rotas de Comentários (Comments)
-
-| Método | Rota                            | Descrição                                               |
-|--------|--------------------------------|--------------------------------------------------------|
-| POST   | `/viagens/{tripId}/comments`   | Cria um novo comentário em uma viagem.                |
-| GET    | `/viagens/{tripId}/comments`   | Lista os comentários de uma viagem específica.        |
-| PUT    | `/comments/{commentId}`        | Atualiza um comentário existente (requer ser o autor).|
-| DELETE | `/comments/{commentId}`        | Deleta um comentário (requer ser o autor).            |
-
----
-
-### 🔐 Payloads
-
-### ✅ POST `/viagens/{tripId}/reviews` — Criar nova avaliação
-
-**Requer autenticação.** O usuário deve ser um participante da viagem.
-
-```json
-{
-    "note": 5,
-    "moneySpent": 4200.50
-}
-```
-
-### ✅ POST `/viagens/{tripId}/comments` — Criar novo comentário
-
-**Requer autenticação.** O usuário deve ser um participante da viagem.
-
-```json
-{
-    "comment": "Essa viagem foi incrível, recomendo a todos!"
-}
-```
-
----
-
-## 📡 Rotas (`/destino`)
-
-### 🧭 Endpoints
-
-| Método | Rota                                      | Descrição                                               |
-|--------|-------------------------------------------|----------------------------------------------------------|
-| GET    | `/destino`                                | Lista todos os destinos.                                |
-| PUT    | `/destino/update/{id}`                    | Edita um destino.                                       |
-| GET    | `/destino/{id}`                           | Busca um destino pelo ID e acrescenta uma visualização. |
-| POST   | `/destino/novo`                           | Cria um novo destino.                                   |
-| DELETE | `/destino/delete/{id}`                    | Deleta um destino pelo ID.                              |
-| POST   | `/destino/favorite/{id}`                  | Favorita um destino pelo ID.                            |
-| DELETE | `/destino/favorite/{id}`                  | Remove o favorito do destino pelo ID.                   |
-| GET    | `/destino/ranking?visualizationType={VIEW ou FAVORITE}`| Busca todos os destinos ordenados por ranking de visualizações ou favoritos. |                   |
-
----
-
-
-
-## By *João Vitor Figueiredo Espindolola, Arthur Ghizi e Eduardo Domingos*
-
+| Documento | Conteúdo |
+|---|---|
+| [`docs/README.md`](docs/README.md) | índice e blocos da apresentação |
+| [`docs/entrega-01-dossie.md`](docs/entrega-01-dossie.md) | dossiê e baseline medido |
+| [`docs/adr/`](docs/adr) | decisões de arquitetura e de refatoração |
+| [`docs/apresentacao/dados.md`](docs/apresentacao/dados.md) | números e trechos para os slides |
+| [`CHANGELOG.md`](CHANGELOG.md) | mudanças, no formato Keep a Changelog |
