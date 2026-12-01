@@ -1,0 +1,16 @@
+{
+  "name": "planit-api-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ferramentas de repositório do PlanIt: hooks do Husky e commitlint (a aplicação é Maven).",
+  "scripts": {
+    "prepare": "husky || true",
+    "lint": "./mvnw -B -q spotless:check checkstyle:check pmd:check",
+    "format": "./mvnw -B -q spotless:apply"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "husky": "^9.1.7"
+  }
+}
