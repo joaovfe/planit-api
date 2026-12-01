@@ -1,6 +1,7 @@
 package com.planit.api.trips;
 
 import com.planit.api.GoogleAI.AiClient;
+import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.ClimateModel;
@@ -34,6 +35,7 @@ public class TripsService {
     private final DestinationRepository destinationRepository;
     private final BaggageItemRepository baggageItemRepository;
     private final AiClient aiClient;
+    private final TravelPromptFactory promptFactory;
 
     @Transactional
     public TripModel createTrip(CreateTripDto dto) {
@@ -172,25 +174,12 @@ public class TripsService {
 
         List<DestinationModel> matchingDestinations = destinationRepository.findAll();
 
-        StringBuilder destinationsText =
-                new StringBuilder("Aqui estão algumas opções de destinos:\n");
-        for (DestinationModel destination : matchingDestinations) {
-            destinationsText.append(
-                    String.format("- %s (%s)\n", destination.getName(), destination.getCountry()));
-        }
-
         String prompt =
-                String.format(
-                        "Você é um assistente especializado em viagens. O usuário tem interesse em"
-                                + " visitar %s, prefere viajar em climas %s e gosta da estação %s. "
-                                + "Com base nessas preferências, aqui estão algumas opções de"
-                                + " destinos que ele poderia explorar: %s"
-                                + "Por favor, recomende um desses destinos de forma atrativa e"
-                                + " envolvente, em até 3 parágrafos curtos.",
+                promptFactory.destinationSuggestion(
                         country.getName(),
                         climate.getName(),
                         season.getName(),
-                        destinationsText.toString());
+                        matchingDestinations);
 
         String responseGoogle = aiClient.sendPrompt(prompt);
 
