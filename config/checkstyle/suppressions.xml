@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<!--
+  Dívida conhecida, com dono e prazo. Cada entrada some no PR que resolve o smell.
+  S02/S14: o nome GoogleAIService (e googleAIService nos campos) some em R1,
+  quando o serviço concreto vira a interface AiClient.
+-->
+<suppressions>
+  <suppress checks="AbbreviationAsWordInName"
+            files="GoogleAIService\.java|TripsService\.java|BaggageItemService\.java"/>
+</suppressions>

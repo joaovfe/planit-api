@@ -28,6 +28,8 @@
 	</scm>
 	<properties>
 		<java.version>17</java.version>
+		<!-- Cobertura mínima de linhas no escopo (docs/escopo.txt). Sobe para 0.50 no PR de testes. -->
+		<jacoco.line.minimum>0.00</jacoco.line.minimum>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -115,6 +117,133 @@
 							<artifactId>lombok</artifactId>
 						</exclude>
 					</excludes>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>3.6.0</version>
+				<dependencies>
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>10.21.4</version>
+					</dependency>
+				</dependencies>
+				<configuration>
+					<configLocation>config/checkstyle/checkstyle.xml</configLocation>
+					<sourceDirectories>
+						<sourceDirectory>${project.basedir}/src/main/java</sourceDirectory>
+					</sourceDirectories>
+					<includes>**/trips/**/*.java,**/destination/**/*.java,**/GoogleAI/**/*.java,**/baggage/**/*.java,**/common/**/*.java,**/repositories/BaggageItemRepository.java,**/repositories/DestinationFavoriteRepository.java,**/repositories/DestinationRepository.java,**/repositories/DestinationTypeRepository.java,**/repositories/TripRepository.java</includes>
+					<consoleOutput>true</consoleOutput>
+					<violationSeverity>warning</violationSeverity>
+					<failOnViolation>true</failOnViolation>
+					<includeTestSourceDirectory>false</includeTestSourceDirectory>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-pmd-plugin</artifactId>
+				<version>3.26.0</version>
+				<configuration>
+					<targetJdk>${java.version}</targetJdk>
+					<includes>
+						<include>**/trips/**/*.java</include>
+						<include>**/destination/**/*.java</include>
+						<include>**/GoogleAI/**/*.java</include>
+						<include>**/baggage/**/*.java</include>
+						<include>**/common/**/*.java</include>
+						<include>**/repositories/BaggageItemRepository.java</include>
+						<include>**/repositories/DestinationFavoriteRepository.java</include>
+						<include>**/repositories/DestinationRepository.java</include>
+						<include>**/repositories/DestinationTypeRepository.java</include>
+						<include>**/repositories/TripRepository.java</include>
+					</includes>
+					<printFailingErrors>true</printFailingErrors>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>2.44.4</version>
+				<configuration>
+					<java>
+						<includes>
+							<include>src/main/java/com/planit/api/trips/**/*.java</include>
+							<include>src/main/java/com/planit/api/destination/**/*.java</include>
+							<include>src/main/java/com/planit/api/GoogleAI/**/*.java</include>
+							<include>src/main/java/com/planit/api/baggage/**/*.java</include>
+							<include>src/main/java/com/planit/api/common/**/*.java</include>
+							<include>src/main/java/com/planit/api/repositories/BaggageItemRepository.java</include>
+							<include>src/main/java/com/planit/api/repositories/DestinationFavoriteRepository.java</include>
+							<include>src/main/java/com/planit/api/repositories/DestinationRepository.java</include>
+							<include>src/main/java/com/planit/api/repositories/DestinationTypeRepository.java</include>
+							<include>src/main/java/com/planit/api/repositories/TripRepository.java</include>
+							<include>src/test/java/**/*.java</include>
+						</includes>
+						<googleJavaFormat>
+							<version>1.25.2</version>
+							<style>AOSP</style>
+						</googleJavaFormat>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<version>0.8.12</version>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>check</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<rule>
+									<element>BUNDLE</element>
+									<limits>
+										<limit>
+											<counter>LINE</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${jacoco.line.minimum}</minimum>
+										</limit>
+									</limits>
+								</rule>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+				<configuration>
+					<!-- Cobertura medida só no escopo (docs/escopo.txt + pacote common). -->
+					<includes>
+						<include>com/planit/api/trips/**/*.class</include>
+						<include>com/planit/api/destination/**/*.class</include>
+						<include>com/planit/api/GoogleAI/**/*.class</include>
+						<include>com/planit/api/baggage/**/*.class</include>
+						<include>com/planit/api/common/**/*.class</include>
+						<include>com/planit/api/repositories/BaggageItemRepository*.class</include>
+						<include>com/planit/api/repositories/DestinationFavoriteRepository*.class</include>
+						<include>com/planit/api/repositories/DestinationRepository*.class</include>
+						<include>com/planit/api/repositories/DestinationTypeRepository*.class</include>
+						<include>com/planit/api/repositories/TripRepository*.class</include>
+					</includes>
 				</configuration>
 			</plugin>
 		</plugins>
