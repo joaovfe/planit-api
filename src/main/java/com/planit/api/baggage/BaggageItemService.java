@@ -1,6 +1,7 @@
 package com.planit.api.baggage;
 
-import com.planit.api.GoogleAI.GoogleAIService;
+import com.planit.api.GoogleAI.AiClient;
+import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.baggage.dtos.BaggageItemDto;
 import com.planit.api.baggage.dtos.CreateBaggageItemDto;
 import com.planit.api.models.BaggageItemModel;
@@ -20,7 +21,8 @@ public class BaggageItemService {
     private final DestinationRepository destinationRepository;
     private final ClimateRepository climateRepository;
     private final SeasonRepository seasonRepository;
-    private final GoogleAIService googleAIService;
+    private final AiClient aiClient;
+    private final TravelPromptFactory promptFactory;
 
     @Autowired
     public BaggageItemService(
@@ -28,12 +30,14 @@ public class BaggageItemService {
             DestinationRepository destinationRepository,
             ClimateRepository climateRepository,
             SeasonRepository seasonRepository,
-            GoogleAIService googleAIService) {
+            AiClient aiClient,
+            TravelPromptFactory promptFactory) {
         this.baggageItemRepository = baggageItemRepository;
         this.destinationRepository = destinationRepository;
         this.climateRepository = climateRepository;
         this.seasonRepository = seasonRepository;
-        this.googleAIService = googleAIService;
+        this.aiClient = aiClient;
+        this.promptFactory = promptFactory;
     }
 
     public BaggageItemModel createBaggageItem(CreateBaggageItemDto baggageItemDto) {
@@ -87,21 +91,9 @@ public class BaggageItemService {
                         .findById(destinationId)
                         .orElseThrow(() -> new RuntimeException("Tipo de destino não encontrado"));
 
-        String prompt =
-                String.format(
-                        "Você é um assistente de viagens. Um usuário está se preparando para uma"
-                                + " viagem para %s, do tipo %s.\n"
-                                + "Com base nisso, gere uma lista de até 7 itens essenciais que ele"
-                                + " deve levar na bagagem. "
-                                + "Seja objetivo e direto. Retorne apenas a lista, sem"
-                                + " explicações.\n\n"
-                                + "Exemplo de formato:\n"
-                                + "- Mochila leve\n"
-                                + "- Garrafa de água reutilizável\n"
-                                + "- Jaqueta impermeável",
-                        destination.getName(), destination.getType());
+        String prompt = promptFactory.baggageList(destination);
 
-        String suggestions = googleAIService.sendPrompt(prompt);
+        String suggestions = aiClient.sendPrompt(prompt);
 
         return new BaggageItemDto(suggestions);
     }
