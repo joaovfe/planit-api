@@ -12,29 +12,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestTemplate;
 
 /**
- * Testes de caracterização do {@link GoogleAIService} com o Gemini simulado por
- * MockRestServiceServer.
+ * Testes de caracterização do {@link GeminiClient} com o Gemini simulado por MockRestServiceServer.
  */
-class GoogleAIServiceTest {
+class GeminiClientTest {
 
     private static final String URL =
             "https://generativelanguage.googleapis.com/v1beta/models/"
                     + "gemini-2.0-flash:generateContent?key=chave-de-teste";
 
-    private GoogleAIService service;
+    private GeminiClient service;
     private MockRestServiceServer server;
 
     @BeforeEach
     void setUp() {
-        service = new GoogleAIService();
-        ReflectionTestUtils.setField(service, "googleApiKey", "chave-de-teste");
-        RestTemplate restTemplate =
-                (RestTemplate) ReflectionTestUtils.getField(service, "restTemplate");
+        RestTemplate restTemplate = new RestTemplate();
+        service = new GeminiClient(restTemplate, "chave-de-teste", new GeminiResponseParser());
         server = MockRestServiceServer.createServer(restTemplate);
     }
 

@@ -9,7 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.planit.api.GoogleAI.GoogleAIService;
+import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.ClimateModel;
@@ -50,7 +50,7 @@ class TripsServiceTest {
     @Mock private UserRepository usersRepository;
     @Mock private DestinationRepository destinationRepository;
     @Mock private BaggageItemRepository baggageItemRepository;
-    @Mock private GoogleAIService googleAIService;
+    @Mock private AiClient aiClient;
 
     @InjectMocks private TripsService service;
 
@@ -264,12 +264,12 @@ class TripsServiceTest {
                         List.of(
                                 DestinationModel.builder().name("Paris").country("França").build(),
                                 DestinationModel.builder().name("Roma").country("Itália").build()));
-        when(googleAIService.sendPrompt(anyString())).thenReturn("Visite Roma!");
+        when(aiClient.sendPrompt(anyString())).thenReturn("Visite Roma!");
 
         TripSuggestionDto result = service.generateSuggestion("ana@planit.com");
 
         ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
-        verify(googleAIService).sendPrompt(prompt.capture());
+        verify(aiClient).sendPrompt(prompt.capture());
         assertThat(prompt.getValue())
                 .isEqualTo(
                         "Você é um assistente especializado em viagens. O usuário tem interesse"
@@ -295,6 +295,6 @@ class TripsServiceTest {
                             assertThat(e.getStatusCode().value()).isEqualTo(404);
                             assertThat(e.getReason()).isEqualTo("Usuário não encontrado");
                         });
-        verifyNoInteractions(googleAIService);
+        verifyNoInteractions(aiClient);
     }
 }

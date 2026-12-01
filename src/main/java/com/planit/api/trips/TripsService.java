@@ -1,6 +1,6 @@
 package com.planit.api.trips;
 
-import com.planit.api.GoogleAI.GoogleAIService;
+import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.ClimateModel;
@@ -33,7 +33,7 @@ public class TripsService {
     private final UserRepository usersRepository;
     private final DestinationRepository destinationRepository;
     private final BaggageItemRepository baggageItemRepository;
-    private final GoogleAIService googleAIService;
+    private final AiClient aiClient;
 
     @Transactional
     public TripModel createTrip(CreateTripDto dto) {
@@ -192,7 +192,7 @@ public class TripsService {
                         season.getName(),
                         destinationsText.toString());
 
-        String responseGoogle = googleAIService.sendPrompt(prompt);
+        String responseGoogle = aiClient.sendPrompt(prompt);
 
         return new TripSuggestionDto(responseGoogle);
     }

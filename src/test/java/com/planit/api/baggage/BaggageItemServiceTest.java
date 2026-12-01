@@ -6,7 +6,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.planit.api.GoogleAI.GoogleAIService;
+import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.baggage.dtos.BaggageItemDto;
 import com.planit.api.baggage.dtos.CreateBaggageItemDto;
 import com.planit.api.models.BaggageItemModel;
@@ -33,7 +33,7 @@ class BaggageItemServiceTest {
     @Mock private DestinationRepository destinationRepository;
     @Mock private ClimateRepository climateRepository;
     @Mock private SeasonRepository seasonRepository;
-    @Mock private GoogleAIService googleAIService;
+    @Mock private AiClient aiClient;
 
     @InjectMocks private BaggageItemService service;
 
@@ -126,12 +126,12 @@ class BaggageItemServiceTest {
         DestinationModel destination =
                 DestinationModel.builder().id(4L).name("Fortaleza").type(type).build();
         when(destinationRepository.findById(4L)).thenReturn(Optional.of(destination));
-        when(googleAIService.sendPrompt(anyString())).thenReturn("- Chapéu\n- Protetor solar");
+        when(aiClient.sendPrompt(anyString())).thenReturn("- Chapéu\n- Protetor solar");
 
         BaggageItemDto result = service.suggestBaggageItems(4L);
 
         ArgumentCaptor<String> prompt = ArgumentCaptor.forClass(String.class);
-        verify(googleAIService).sendPrompt(prompt.capture());
+        verify(aiClient).sendPrompt(prompt.capture());
         assertThat(prompt.getValue())
                 .isEqualTo(
                         "Você é um assistente de viagens. Um usuário está se preparando para uma"

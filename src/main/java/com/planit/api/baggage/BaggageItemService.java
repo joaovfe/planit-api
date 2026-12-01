@@ -1,6 +1,6 @@
 package com.planit.api.baggage;
 
-import com.planit.api.GoogleAI.GoogleAIService;
+import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.baggage.dtos.BaggageItemDto;
 import com.planit.api.baggage.dtos.CreateBaggageItemDto;
 import com.planit.api.models.BaggageItemModel;
@@ -20,7 +20,7 @@ public class BaggageItemService {
     private final DestinationRepository destinationRepository;
     private final ClimateRepository climateRepository;
     private final SeasonRepository seasonRepository;
-    private final GoogleAIService googleAIService;
+    private final AiClient aiClient;
 
     @Autowired
     public BaggageItemService(
@@ -28,12 +28,12 @@ public class BaggageItemService {
             DestinationRepository destinationRepository,
             ClimateRepository climateRepository,
             SeasonRepository seasonRepository,
-            GoogleAIService googleAIService) {
+            AiClient aiClient) {
         this.baggageItemRepository = baggageItemRepository;
         this.destinationRepository = destinationRepository;
         this.climateRepository = climateRepository;
         this.seasonRepository = seasonRepository;
-        this.googleAIService = googleAIService;
+        this.aiClient = aiClient;
     }
 
     public BaggageItemModel createBaggageItem(CreateBaggageItemDto baggageItemDto) {
@@ -101,7 +101,7 @@ public class BaggageItemService {
                                 + "- Jaqueta impermeável",
                         destination.getName(), destination.getType());
 
-        String suggestions = googleAIService.sendPrompt(prompt);
+        String suggestions = aiClient.sendPrompt(prompt);
 
         return new BaggageItemDto(suggestions);
     }
