@@ -14,8 +14,6 @@ import com.planit.api.repositories.DestinationFavoriteRepository;
 import com.planit.api.repositories.DestinationRepository;
 import com.planit.api.repositories.DestinationRepository.DestinationRankingProjection;
 import com.planit.api.repositories.DestinationTypeRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import java.util.EnumMap;
 import java.util.List;
@@ -26,8 +24,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class DestinationService {
-
-    @PersistenceContext private EntityManager entityManager;
 
     private final DestinationRepository destinationRepository;
     private final DestinationTypeRepository typeRepository;

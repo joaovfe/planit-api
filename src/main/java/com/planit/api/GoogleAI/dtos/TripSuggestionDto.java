@@ -1,12 +1,16 @@
 package com.planit.api.GoogleAI.dtos;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class TripSuggestionDto {
-    private String message;
+/** Sugestão de destino; no JSON, o texto sai em {@code message}. */
+public class TripSuggestionDto extends AiTextResponse {
+
+    public TripSuggestionDto(String message) {
+        super(message);
+    }
+
+    @JsonProperty("message")
+    public String getMessage() {
+        return getText();
+    }
 }

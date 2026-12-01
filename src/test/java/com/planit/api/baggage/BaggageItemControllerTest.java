@@ -22,7 +22,7 @@ class BaggageItemControllerTest {
 
     @InjectMocks private BaggageItemController controller;
 
-    private static final CreateBaggageItemDto DTO = new CreateBaggageItemDto("n", "c", 1L, 2L, "d");
+    private static final CreateBaggageItemDto DTO = new CreateBaggageItemDto("d");
 
     @Test
     void createAnswersWithCreated() {

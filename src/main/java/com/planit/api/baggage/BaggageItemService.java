@@ -9,9 +9,7 @@ import com.planit.api.baggage.dtos.CreateBaggageItemDto;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.DestinationModel;
 import com.planit.api.repositories.BaggageItemRepository;
-import com.planit.api.repositories.ClimateRepository;
 import com.planit.api.repositories.DestinationRepository;
-import com.planit.api.repositories.SeasonRepository;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,8 +19,6 @@ public class BaggageItemService {
 
     private final BaggageItemRepository baggageItemRepository;
     private final DestinationRepository destinationRepository;
-    private final ClimateRepository climateRepository;
-    private final SeasonRepository seasonRepository;
     private final AiClient aiClient;
     private final TravelPromptFactory promptFactory;
 
@@ -30,14 +26,10 @@ public class BaggageItemService {
     public BaggageItemService(
             BaggageItemRepository baggageItemRepository,
             DestinationRepository destinationRepository,
-            ClimateRepository climateRepository,
-            SeasonRepository seasonRepository,
             AiClient aiClient,
             TravelPromptFactory promptFactory) {
         this.baggageItemRepository = baggageItemRepository;
         this.destinationRepository = destinationRepository;
-        this.climateRepository = climateRepository;
-        this.seasonRepository = seasonRepository;
         this.aiClient = aiClient;
         this.promptFactory = promptFactory;
     }
