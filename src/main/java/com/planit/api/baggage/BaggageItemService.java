@@ -1,22 +1,18 @@
 package com.planit.api.baggage;
 
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
-import com.planit.api.GoogleAI.GoogleAIService;
+import com.planit.api.GoogleAI.AiClient;
+import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.baggage.dtos.BaggageItemDto;
 import com.planit.api.baggage.dtos.CreateBaggageItemDto;
-import com.planit.api.destination.dtos.DestinationRequestDto;
 import com.planit.api.models.BaggageItemModel;
-import com.planit.api.models.ClimateModel;
 import com.planit.api.models.DestinationModel;
-import com.planit.api.models.SeasonModel;
 import com.planit.api.repositories.BaggageItemRepository;
 import com.planit.api.repositories.ClimateRepository;
 import com.planit.api.repositories.DestinationRepository;
 import com.planit.api.repositories.SeasonRepository;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 @Service
 public class BaggageItemService {
@@ -25,79 +21,80 @@ public class BaggageItemService {
     private final DestinationRepository destinationRepository;
     private final ClimateRepository climateRepository;
     private final SeasonRepository seasonRepository;
-    private final GoogleAIService googleAIService;
+    private final AiClient aiClient;
+    private final TravelPromptFactory promptFactory;
 
     @Autowired
     public BaggageItemService(
-        BaggageItemRepository baggageItemRepository,
-        DestinationRepository destinationRepository,
-        ClimateRepository climateRepository,
-        SeasonRepository seasonRepository,
-        GoogleAIService googleAIService
-    ) {
+            BaggageItemRepository baggageItemRepository,
+            DestinationRepository destinationRepository,
+            ClimateRepository climateRepository,
+            SeasonRepository seasonRepository,
+            AiClient aiClient,
+            TravelPromptFactory promptFactory) {
         this.baggageItemRepository = baggageItemRepository;
         this.destinationRepository = destinationRepository;
         this.climateRepository = climateRepository;
         this.seasonRepository = seasonRepository;
-        this.googleAIService = googleAIService;
+        this.aiClient = aiClient;
+        this.promptFactory = promptFactory;
     }
 
+    public BaggageItemModel createBaggageItem(CreateBaggageItemDto baggageItemDto) {
 
+        BaggageItemModel baggageItem =
+                BaggageItemModel.builder().description(baggageItemDto.description()).build();
 
-        public BaggageItemModel createBaggageItem(CreateBaggageItemDto baggageItemDto) {
+        return baggageItemRepository.save(baggageItem);
+    }
 
-                BaggageItemModel baggageItem = BaggageItemModel.builder()
-                                .description(baggageItemDto.description())
-                                .build();
+    public List<BaggageItemModel> getAllBaggageItems() {
+        return baggageItemRepository.findAll();
+    }
 
-                return baggageItemRepository.save(baggageItem);
-        }
+    public BaggageItemModel getBaggageItem(Long id) {
+        return baggageItemRepository
+                .findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Item de bagagem não encontrado"));
+    }
 
-        public List<BaggageItemModel> getAllBaggageItems() {
-                return baggageItemRepository.findAll();
-        }
+    public BaggageItemModel updateBaggageItem(Long id, CreateBaggageItemDto baggageItemDetails) {
+        BaggageItemModel baggageItem =
+                baggageItemRepository
+                        .findById(id)
+                        .orElseThrow(
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Item de bagagem não encontrado"));
 
-        public BaggageItemModel getBaggageItem(Long id) {
-                return baggageItemRepository.findById(id)
-                                .orElseThrow(() -> new IllegalArgumentException("Item de bagagem não encontrado"));
-        }
+        baggageItem.setDescription(baggageItemDetails.description());
 
-        public BaggageItemModel updateBaggageItem(Long id, CreateBaggageItemDto baggageItemDetails) {
-                BaggageItemModel baggageItem = baggageItemRepository.findById(id)
-                                .orElseThrow(() -> new IllegalArgumentException("Item de bagagem não encontrado"));
+        return baggageItemRepository.save(baggageItem);
+    }
 
-                baggageItem.setDescription(baggageItemDetails.description());
+    public void deleteBaggageItem(Long id) {
+        BaggageItemModel baggageItem =
+                baggageItemRepository
+                        .findById(id)
+                        .orElseThrow(
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Item de bagagem não encontrado"));
 
-                return baggageItemRepository.save(baggageItem);
-        }
+        baggageItemRepository.delete(baggageItem);
+    }
 
-        public void deleteBaggageItem(Long id) {
-                BaggageItemModel baggageItem = baggageItemRepository.findById(id)
-                                .orElseThrow(() -> new IllegalArgumentException("Item de bagagem não encontrado"));
+    public BaggageItemDto suggestBaggageItems(Long destinationId) {
 
-                baggageItemRepository.delete(baggageItem);
-        }
+        DestinationModel destination =
+                destinationRepository
+                        .findById(destinationId)
+                        .orElseThrow(() -> new RuntimeException("Tipo de destino não encontrado"));
 
-        public BaggageItemDto suggestBaggageItems(Long destinationId) {
+        String prompt = promptFactory.baggageList(destination);
 
-                DestinationModel destination = destinationRepository.findById(destinationId)
-                                .orElseThrow(() -> new RuntimeException("Tipo de destino não encontrado"));
+        String suggestions = aiClient.sendPrompt(prompt);
 
-                String prompt = String.format(
-                                "Você é um assistente de viagens. Um usuário está se preparando para uma viagem para %s, do tipo %s.\n"
-                                                +
-                                                "Com base nisso, gere uma lista de até 7 itens essenciais que ele deve levar na bagagem. "
-                                                +
-                                                "Seja objetivo e direto. Retorne apenas a lista, sem explicações.\n\n" +
-                                                "Exemplo de formato:\n" +
-                                                "- Mochila leve\n" +
-                                                "- Garrafa de água reutilizável\n" +
-                                                "- Jaqueta impermeável",
-                                destination.getName(),
-                                destination.getType());
-
-                String suggestions = googleAIService.sendPrompt(prompt);
-
-                return new BaggageItemDto(suggestions);
-        }
+        return new BaggageItemDto(suggestions);
+    }
 }

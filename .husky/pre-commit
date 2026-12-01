@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Formatação e estilo no escopo (mesmas verificações do CI). Para corrigir: ./mvnw spotless:apply
+./mvnw -B -q spotless:check checkstyle:check

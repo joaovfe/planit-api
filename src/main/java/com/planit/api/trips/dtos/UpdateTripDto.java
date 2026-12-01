@@ -1,5 +1,3 @@
 package com.planit.api.trips.dtos;
 
-public record UpdateTripDto(
-        CreateTripDto createTripData 
-) {}
+public record UpdateTripDto(CreateTripDto createTripData) {}

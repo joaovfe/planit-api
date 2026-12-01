@@ -1,7 +1,8 @@
 package com.planit.api.baggage;
 
+import com.planit.api.baggage.dtos.CreateBaggageItemDto;
+import com.planit.api.models.BaggageItemModel;
 import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,18 +15,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.planit.api.baggage.dtos.CreateBaggageItemDto;
-import com.planit.api.models.BaggageItemModel;
-
 @RestController
 @RequestMapping("/bagagem")
 public class BaggageItemController {
 
-    @Autowired
-    private BaggageItemService baggageItemService;
+    @Autowired private BaggageItemService baggageItemService;
 
     @PostMapping("/novo")
-    public ResponseEntity<BaggageItemModel> createBaggageItem(@RequestBody CreateBaggageItemDto baggageItem) {
+    public ResponseEntity<BaggageItemModel> createBaggageItem(
+            @RequestBody CreateBaggageItemDto baggageItem) {
         BaggageItemModel savedBaggageItem = baggageItemService.createBaggageItem(baggageItem);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedBaggageItem);
     }
@@ -42,8 +40,10 @@ public class BaggageItemController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<BaggageItemModel> updateBaggageItem(@PathVariable Long id, @RequestBody CreateBaggageItemDto baggageItemDetails) {
-        BaggageItemModel updatedBaggageItem = baggageItemService.updateBaggageItem(id, baggageItemDetails);
+    public ResponseEntity<BaggageItemModel> updateBaggageItem(
+            @PathVariable Long id, @RequestBody CreateBaggageItemDto baggageItemDetails) {
+        BaggageItemModel updatedBaggageItem =
+                baggageItemService.updateBaggageItem(id, baggageItemDetails);
         return ResponseEntity.ok(updatedBaggageItem);
     }
 

@@ -1,0 +1,112 @@
+name: CI
+
+# Roda em todo pull_request (qualquer base, para PRs empilhados) e em todo push, menos no
+# branch congelado "original".
+on:
+  pull_request:
+  push:
+    branches-ignore:
+      - original
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Lint, testes e cobertura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Spotless (google-java-format AOSP)
+        run: ./mvnw -B -ntp spotless:check
+
+      - name: Checkstyle
+        run: ./mvnw -B -ntp checkstyle:check
+
+      - name: PMD
+        run: ./mvnw -B -ntp pmd:check
+
+      - name: Testes, JaCoCo e verificação de cobertura
+        run: ./mvnw -B -ntp verify
+
+      - name: Resumo de cobertura (escopo)
+        if: always()
+        run: |
+          {
+            echo "## Cobertura no escopo (JaCoCo)"
+            echo
+            sh scripts/coverage-summary.sh
+            echo
+            echo "Relatório HTML completo no artefato \`jacoco-report\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Métricas do escopo (cloc e lizard)
+        if: always()
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq cloc
+          python3 -m pip install --quiet lizard==1.17.13
+          {
+            echo "## Métricas do escopo"
+            echo
+            sh scripts/metrics.sh
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Artefato do relatório JaCoCo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco
+          if-no-files-found: warn
+
+      - name: Artefato dos relatórios de lint e testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lint-and-test-reports
+          path: |
+            target/checkstyle-result.xml
+            target/pmd.xml
+            target/surefire-reports
+          if-no-files-found: ignore
+
+  commitlint:
+    name: Commits (Conventional Commits)
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Instalar commitlint
+        run: npm ci --ignore-scripts
+
+      - name: Validar mensagens dos commits do branch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then to="$PR_HEAD_SHA"; else to="$PUSH_SHA"; fi
+          from=$(git merge-base origin/main "$to")
+          npx commitlint --from "$from" --to "$to" --verbose
