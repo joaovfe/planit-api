@@ -35,6 +35,7 @@ public class Users {
     @Column(name = "email")
     private String email;
 
+    @JsonIgnore
     @Column(name = "password_hash")
     private String passwordHash;
 
