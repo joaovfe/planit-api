@@ -61,34 +61,38 @@ A proteção de branch não foi alterada por este trabalho. Depois que o PR-00 f
 `git log --oneline --graph v0-original..fix/password-hash-leak`:
 
 ```text
-* 166e548 fix: esconde o passwordHash na serialização de Users
-* 8e60474 refactor: remove código morto, parâmetros ignorados e unifica as respostas da IA
-* bde903e refactor: introduz PageQuery no lugar de search, take e skip
-* 6d3b5fd refactor: troca o ternário do ranking por um mapa de tipo para consulta
-* f9305b6 refactor: move a lógica dos contadores para DestinationModel
-* 076b7fd refactor: centraliza a busca por id em findOrThrow com ResourceNotFoundException
-* 48f23b4 refactor: extrai resolveDestination e saveBaggageItems de createTrip
-* e2a4fb1 refactor: extrai TravelPromptFactory dos serviços de viagem e bagagem
-* 8267b79 refactor: extrai AiClient e GeminiResponseParser do GoogleAIService
-* 498b7bc test: adiciona testes de caracterização com Mockito
-* d8e7fa0 fix(build): restringe o escopo do JaCoCo aos goals report e check
-* e71c55c chore(ci): não deixa a coleta de métricas derrubar o job
-* 4a78bdf chore: torna o mvnw executável
-* cee0ab3 test: move o teste de fumaça para o pacote da aplicação
-* 8107f7f style: formata o escopo com google-java-format AOSP
-* a7bb9ec chore: adiciona template de PR e ajusta o .gitignore
-* 4f1ba8b chore(ci): adiciona workflow, hooks do husky e commitlint
-* 4f7fad4 chore(build): configura checkstyle, pmd, spotless e jacoco no escopo
+* be150d5 fix: esconde o passwordHash na serialização de Users
+* 107e830 refactor: remove código morto, parâmetros ignorados e unifica as respostas da IA
+* 76aacb3 refactor: introduz PageQuery no lugar de search, take e skip
+* dfed762 refactor: troca o ternário do ranking por um mapa de tipo para consulta
+* 1f7d733 refactor: move a lógica dos contadores para DestinationModel
+* e10be1e refactor: centraliza a busca por id em findOrThrow com ResourceNotFoundException
+* a914a7a refactor: extrai resolveDestination e saveBaggageItems de createTrip
+* 16e41da refactor: extrai TravelPromptFactory dos serviços de viagem e bagagem
+* 170ed12 refactor: extrai AiClient e GeminiResponseParser do GoogleAIService
+* f29bc09 test: adiciona testes de caracterização com Mockito
+* 301e69f fix(build): restringe o escopo do JaCoCo aos goals report e check
+* 9483aff chore(ci): não deixa a coleta de métricas derrubar o job
+* c04e36e chore: torna o mvnw executável
+* 5649456 test: move o teste de fumaça para o pacote da aplicação
+* d9884ba style: formata o escopo com google-java-format AOSP
+* 7edd3eb chore: adiciona template de PR e ajusta o .gitignore
+* 516ab0e chore(ci): adiciona workflow, hooks do husky e commitlint
+* e5bb46d chore(build): configura checkstyle, pmd, spotless e jacoco no escopo
 * 4a632bd docs: adiciona dossiê da Entrega 01 e escopo da refatoração
 ```
 
 `git shortlog -sn v0-original..fix/password-hash-leak`:
 
 ```text
-    19	joaovfe
+    13	joaovfe
+     3	Gabriel Custodio Boelter
+     3	Thiago Almeida
 ```
 
-Os commits saem todos com a identidade Git do João porque foram feitos num único ambiente. A autoria dos PRs (quem abre e quem revisa) é a da tabela acima.
+Cada integrante é autor dos commits dos próprios branches: Gabriel nos de R2, R5 e R7; Thiago nos de PR-01, R3 e R6;
+João nos demais (ferramentas, R1, R4, R8, `fix` e documentação). O commit `4a632bd`, que veio do `main`, é anterior
+à pilha. A autoria dos PRs (quem abre e quem revisa) é a da tabela acima.
 
 ## Evidências
 
