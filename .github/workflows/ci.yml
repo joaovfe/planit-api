@@ -54,7 +54,9 @@ jobs:
 
       - name: Métricas do escopo (cloc e lizard)
         if: always()
+        continue-on-error: true
         run: |
+          sudo apt-get update -qq
           sudo apt-get install -y -qq cloc
           python3 -m pip install --quiet lizard==1.17.13
           {
