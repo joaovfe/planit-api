@@ -1,5 +1,7 @@
 package com.planit.api.baggage;
 
+import static com.planit.api.common.EntityLookup.findOrThrow;
+
 import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.baggage.dtos.BaggageItemDto;
@@ -53,19 +55,12 @@ public class BaggageItemService {
     }
 
     public BaggageItemModel getBaggageItem(Long id) {
-        return baggageItemRepository
-                .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Item de bagagem não encontrado"));
+        return findOrThrow(baggageItemRepository, id, "Item de bagagem não encontrado");
     }
 
     public BaggageItemModel updateBaggageItem(Long id, CreateBaggageItemDto baggageItemDetails) {
         BaggageItemModel baggageItem =
-                baggageItemRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new IllegalArgumentException(
-                                                "Item de bagagem não encontrado"));
+                findOrThrow(baggageItemRepository, id, "Item de bagagem não encontrado");
 
         baggageItem.setDescription(baggageItemDetails.description());
 
@@ -74,12 +69,7 @@ public class BaggageItemService {
 
     public void deleteBaggageItem(Long id) {
         BaggageItemModel baggageItem =
-                baggageItemRepository
-                        .findById(id)
-                        .orElseThrow(
-                                () ->
-                                        new IllegalArgumentException(
-                                                "Item de bagagem não encontrado"));
+                findOrThrow(baggageItemRepository, id, "Item de bagagem não encontrado");
 
         baggageItemRepository.delete(baggageItem);
     }
@@ -87,9 +77,7 @@ public class BaggageItemService {
     public BaggageItemDto suggestBaggageItems(Long destinationId) {
 
         DestinationModel destination =
-                destinationRepository
-                        .findById(destinationId)
-                        .orElseThrow(() -> new RuntimeException("Tipo de destino não encontrado"));
+                findOrThrow(destinationRepository, destinationId, "Tipo de destino não encontrado");
 
         String prompt = promptFactory.baggageList(destination);
 

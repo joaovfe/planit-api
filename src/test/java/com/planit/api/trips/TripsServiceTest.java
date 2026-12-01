@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
+import com.planit.api.common.ResourceNotFoundException;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.ClimateModel;
 import com.planit.api.models.CountryModel;
@@ -209,8 +210,8 @@ class TripsServiceTest {
         when(tripRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getTripById(404L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Viagem não encontrada");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Viagem não encontrada");
     }
 
     @Test
@@ -254,8 +255,8 @@ class TripsServiceTest {
         when(tripRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.updateTrip(404L, dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Viagem não encontrada");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Viagem não encontrada");
     }
 
     @Test
@@ -273,8 +274,8 @@ class TripsServiceTest {
         when(tripRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.deleteTrip(404L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Viagem não encontrada");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Viagem não encontrada");
     }
 
     @Test

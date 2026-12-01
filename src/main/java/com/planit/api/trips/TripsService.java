@@ -1,5 +1,7 @@
 package com.planit.api.trips;
 
+import static com.planit.api.common.EntityLookup.findOrThrow;
+
 import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
@@ -88,10 +90,7 @@ public class TripsService {
     }
 
     public TripListDto getTripById(Long id) {
-        TripModel trip =
-                tripRepository
-                        .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Viagem não encontrada"));
+        TripModel trip = findOrThrow(tripRepository, id, "Viagem não encontrada");
 
         List<BaggageItemModel> baggageItems = baggageItemRepository.findByTrip(trip);
 
@@ -109,10 +108,7 @@ public class TripsService {
     }
 
     public void updateTrip(Long id, CreateTripDto dto) {
-        TripModel trip =
-                tripRepository
-                        .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Viagem não encontrada"));
+        TripModel trip = findOrThrow(tripRepository, id, "Viagem não encontrada");
 
         trip.setName(dto.name());
         trip.setStartDate(dto.startDate());
@@ -150,10 +146,7 @@ public class TripsService {
     }
 
     public void deleteTrip(Long id) {
-        TripModel trip =
-                tripRepository
-                        .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Viagem não encontrada"));
+        TripModel trip = findOrThrow(tripRepository, id, "Viagem não encontrada");
 
         tripRepository.delete(trip);
     }
