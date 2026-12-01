@@ -1,5 +1,7 @@
 package com.planit.api.destination;
 
+import static com.planit.api.common.EntityLookup.findOrThrow;
+
 import com.planit.api.destination.dtos.CreateDestinationDto;
 import com.planit.api.destination.dtos.DestinationDto;
 import com.planit.api.destination.dtos.DestinationRankingDto;
@@ -47,9 +49,7 @@ public class DestinationService {
     @Transactional
     public DestinationModel createDestination(CreateDestinationDto dto) {
         DestinationTypeModel type =
-                typeRepository
-                        .findById(dto.typeId())
-                        .orElseThrow(() -> new IllegalArgumentException("Tipo não encontrado"));
+                findOrThrow(typeRepository, dto.typeId(), "Tipo não encontrado");
         DestinationModel destination =
                 DestinationModel.builder()
                         .name(dto.name())
@@ -61,10 +61,7 @@ public class DestinationService {
     }
 
     public void updateDestination(Long id, CreateDestinationDto dto) {
-        DestinationModel model =
-                destinationRepository
-                        .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Destino não encontrado"));
+        DestinationModel model = findOrThrow(destinationRepository, id, "Destino não encontrado");
 
         model.setName(dto.name());
         model.setDescription(dto.description());
@@ -73,18 +70,13 @@ public class DestinationService {
     }
 
     public void deleteDestination(Long id) {
-        DestinationModel trip =
-                destinationRepository
-                        .findById(id)
-                        .orElseThrow(() -> new IllegalArgumentException("Viagem não encontrada"));
+        DestinationModel trip = findOrThrow(destinationRepository, id, "Viagem não encontrada");
 
         destinationRepository.delete(trip);
     }
 
     public DestinationModel getDestinationById(Long id) {
-        return destinationRepository
-                .findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Destino não encontrado"));
+        return findOrThrow(destinationRepository, id, "Destino não encontrado");
     }
 
     public DestinationModel getDestinationAndIncrementView(Long id) {
@@ -99,9 +91,7 @@ public class DestinationService {
     @Transactional
     public String favorite(Long destinationId, Users user) {
         DestinationModel destination =
-                destinationRepository
-                        .findById(destinationId)
-                        .orElseThrow(() -> new IllegalArgumentException("Destino não encontrado"));
+                findOrThrow(destinationRepository, destinationId, "Destino não encontrado");
 
         boolean alreadyFavorited = favoriteRepository.existsByUserAndDestination(user, destination);
 

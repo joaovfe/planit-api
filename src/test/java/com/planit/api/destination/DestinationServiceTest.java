@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.planit.api.common.ResourceNotFoundException;
 import com.planit.api.destination.dtos.CreateDestinationDto;
 import com.planit.api.destination.dtos.DestinationDto;
 import com.planit.api.destination.dtos.DestinationRankingDto;
@@ -95,8 +96,8 @@ class DestinationServiceTest {
         CreateDestinationDto dto = new CreateDestinationDto("Lisboa", "Capital", 9L, null, null);
 
         assertThatThrownBy(() -> service.createDestination(dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Tipo não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Tipo não encontrado");
     }
 
     @Test
@@ -117,8 +118,8 @@ class DestinationServiceTest {
         CreateDestinationDto dto = new CreateDestinationDto("x", "y", 1L, null, null);
 
         assertThatThrownBy(() -> service.updateDestination(404L, dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Destino não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Destino não encontrado");
     }
 
     @Test
@@ -139,8 +140,8 @@ class DestinationServiceTest {
         when(destinationRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.deleteDestination(404L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Viagem não encontrada");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Viagem não encontrada");
     }
 
     @Test
@@ -156,8 +157,8 @@ class DestinationServiceTest {
         when(destinationRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getDestinationById(404L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Destino não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Destino não encontrado");
     }
 
     @Test
@@ -232,8 +233,8 @@ class DestinationServiceTest {
         when(destinationRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.favorite(404L, user))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Destino não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Destino não encontrado");
     }
 
     @Test

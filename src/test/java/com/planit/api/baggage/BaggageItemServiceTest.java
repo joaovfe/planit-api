@@ -10,6 +10,7 @@ import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.baggage.dtos.BaggageItemDto;
 import com.planit.api.baggage.dtos.CreateBaggageItemDto;
+import com.planit.api.common.ResourceNotFoundException;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.DestinationModel;
 import com.planit.api.models.DestinationTypeModel;
@@ -79,8 +80,8 @@ class BaggageItemServiceTest {
         when(baggageItemRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getBaggageItem(404L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Item de bagagem não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Item de bagagem não encontrado");
     }
 
     @Test
@@ -100,8 +101,8 @@ class BaggageItemServiceTest {
         when(baggageItemRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.updateBaggageItem(404L, dto))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Item de bagagem não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Item de bagagem não encontrado");
     }
 
     @Test
@@ -119,8 +120,8 @@ class BaggageItemServiceTest {
         when(baggageItemRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.deleteBaggageItem(404L))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Item de bagagem não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Item de bagagem não encontrado");
     }
 
     @Test
@@ -157,7 +158,7 @@ class BaggageItemServiceTest {
         when(destinationRepository.findById(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.suggestBaggageItems(404L))
-                .isExactlyInstanceOf(RuntimeException.class)
-                .hasMessage("Tipo de destino não encontrado");
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Tipo de destino não encontrado");
     }
 }
