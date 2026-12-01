@@ -5,6 +5,7 @@ import static com.planit.api.common.EntityLookup.findOrThrow;
 import com.planit.api.GoogleAI.AiClient;
 import com.planit.api.GoogleAI.TravelPromptFactory;
 import com.planit.api.GoogleAI.dtos.TripSuggestionDto;
+import com.planit.api.common.PageQuery;
 import com.planit.api.models.BaggageItemModel;
 import com.planit.api.models.ClimateModel;
 import com.planit.api.models.CountryModel;
@@ -23,7 +24,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -77,16 +77,14 @@ public class TripsService {
         }
     }
 
-    public List<TripModel> listTrips(String search, int take, int skip) {
+    public List<TripModel> listTrips(PageQuery query) {
         var page =
-                search != null && !search.isEmpty()
+                query.hasSearch()
                         ? tripRepository.findByNameContainingIgnoreCase(
-                                search, PageRequest.of(skip / take, take))
-                        : tripRepository.findAll(PageRequest.of(skip / take, take));
+                                query.search(), query.toPageRequest())
+                        : tripRepository.findAll(query.toPageRequest());
 
-        List<TripModel> content = page.getContent();
-
-        return content;
+        return page.getContent();
     }
 
     public TripListDto getTripById(Long id) {
