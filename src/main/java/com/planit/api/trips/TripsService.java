@@ -39,40 +39,40 @@ public class TripsService {
 
     @Transactional
     public TripModel createTrip(CreateTripDto dto) {
+        DestinationModel destination = resolveDestination(dto.destination());
 
-        Users user = dto.user();
-
-        List<Users> participants = dto.participants();
-
-        DestinationModel destination = dto.destination();
-
-        if (destination.getId() == null) {
-            destination = destinationRepository.save(destination);
-        }
         TripModel trip =
-                TripModel.builder()
-                        .name(dto.name())
-                        .user(user)
-                        .destination(destination)
-                        .startDate(dto.startDate())
-                        .endDate(dto.endDate())
-                        .participants(participants)
-                        .createdAt(LocalDateTime.now())
-                        .build();
+                tripRepository.save(
+                        TripModel.builder()
+                                .name(dto.name())
+                                .user(dto.user())
+                                .destination(destination)
+                                .startDate(dto.startDate())
+                                .endDate(dto.endDate())
+                                .participants(dto.participants())
+                                .createdAt(LocalDateTime.now())
+                                .build());
 
-        trip = tripRepository.save(trip);
+        saveBaggageItems(trip, dto.baggageSuggestion());
 
-        List<String> baggageSuggestions = dto.baggageSuggestion();
+        return trip;
+    }
 
-        for (String suggestion : baggageSuggestions) {
+    private DestinationModel resolveDestination(DestinationModel destination) {
+        if (destination.getId() == null) {
+            return destinationRepository.save(destination);
+        }
+        return destination;
+    }
+
+    private void saveBaggageItems(TripModel trip, List<String> descriptions) {
+        for (String description : descriptions) {
             BaggageItemModel baggageItem = new BaggageItemModel();
-            baggageItem.setDescription(suggestion);
+            baggageItem.setDescription(description);
             baggageItem.setTrip(trip);
 
             baggageItemRepository.save(baggageItem);
         }
-
-        return trip;
     }
 
     public List<TripModel> listTrips(String search, int take, int skip) {
